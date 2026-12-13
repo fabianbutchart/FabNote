@@ -1,0 +1,44 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": "$env{FABNOTE_QT}",
+        "QT": "ON"
+      }
+    },
+    {
+      "name": "linux-wayland",
+      "inherits": "base",
+      "cacheVariables": {
+        "QT_HOST_PATH": "$env{FABNOTE_QT}",
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "VCPKG_HOST_TRIPLET": "x64-linux"
+      }
+    },
+    {
+      "name": "windows-arm64",
+      "inherits": "base",
+      "cacheVariables": {
+        "QT_HOST_PATH": "$env{FABNOTE_QT_HOST}",
+        "VCPKG_TARGET_TRIPLET": "arm64-windows",
+        "VCPKG_HOST_TRIPLET": "x64-windows",
+        "CMAKE_CXX_COMPILER": "cl"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux-wayland", "configurePreset": "linux-wayland" },
+    { "name": "windows-arm64", "configurePreset": "windows-arm64" }
+  ],
+  "testPresets": [
+    { "name": "linux-wayland", "configurePreset": "linux-wayland" },
+    { "name": "windows-arm64", "configurePreset": "windows-arm64" }
+  ]
+}

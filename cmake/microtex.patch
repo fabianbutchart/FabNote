@@ -1,0 +1,57 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7879205..c69e76f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -47,14 +47,8 @@ endif ()
+ # copy res dir
+ 
+ file(COPY res DESTINATION .)
+-if (MSVC)
+-    find_package(tinyxml2 CONFIG REQUIRED)
+-    target_link_libraries(LaTeX PRIVATE tinyxml2::tinyxml2)
+-else ()
+-    find_package(PkgConfig REQUIRED)
+-    pkg_check_modules(tinyxml2 REQUIRED IMPORTED_TARGET tinyxml2)
+-    target_link_libraries(LaTeX PRIVATE tinyxml2)
+-endif ()
++find_package(tinyxml2 CONFIG REQUIRED)
++target_link_libraries(LaTeX PRIVATE tinyxml2::tinyxml2)
+ 
+ # source files
+ target_sources(LaTeX PRIVATE
+diff --git a/src/latex.cpp b/src/latex.cpp
+index 0dbb516..a64d973 100644
+--- a/src/latex.cpp
++++ b/src/latex.cpp
+@@ -56,7 +56,7 @@ string LaTeX::queryResourceLocation(string& custom_path) {
+     char* userdata_fallback;
+     asprintf(&userdata_fallback, "%s/.local/share/clatexmath/", home);
+     paths.push(string(userdata_fallback));
+-    delete userdata_fallback;
++    free(userdata_fallback);
+   }
+   paths.push("/usr/share/clatexmath/");
+   paths.push("/usr/local/share/clatexmath/");
+diff --git a/src/platform/qt/graphic_qt.cpp b/src/platform/qt/graphic_qt.cpp
+index 2d1a8a4..75de122 100644
+--- a/src/platform/qt/graphic_qt.cpp
++++ b/src/platform/qt/graphic_qt.cpp
+@@ -13,6 +13,7 @@
+ #include <QFont>
+ #include <QFontDatabase>
+ #include <QPainter>
++#include <QPainterPath>
+ #include <QPen>
+ #include <QPointF>
+ #include <QRectF>
+@@ -303,7 +304,9 @@ void Graphics2D_qt::drawText(const std::wstring& t, float x, float y) {
+   //for(size_t i=0; i<t.size(); ++i)
+   //  qInfo() << 'v' << int(t[i]);
+ 
+-  _painter->drawText(QPointF(x, y), text);
++  QPainterPath path;
++  path.addText(QPointF(x, y), _painter->font(), text);
++  _painter->fillPath(path, _painter->pen().brush());
+ }
+ 
+ void Graphics2D_qt::drawLine(float x1, float y1, float x2, float y2) {
