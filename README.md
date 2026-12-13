@@ -35,11 +35,15 @@ QT_QPA_PLATFORM=wayland ./build/linux-wayland/FabNote
 
 ### Windows ARM64
 
-Use an x64-to-ARM64 MSVC developer prompt with the ARM64 toolset and Windows SDK.
-Set `FABNOTE_QT` to the ARM64 Qt prefix and `FABNOTE_QT_HOST` to matching
-x64 host Qt (`QT_HOST_PATH`). The target is `arm64-windows` and host is
-`x64-windows`. Run tests on ARM64 Windows with target Qt DLLs and plugins
-available. Use the target Qt bin directory on PATH when launching.
+Use an MSVC developer prompt targeting ARM64 with the ARM64 toolset and Windows
+SDK. On Windows on Arm, use `VsDevCmd.bat -arch=arm64 -host_arch=arm64`. Set
+`VCPKG_ROOT` to the pinned checkout after opening the developer prompt. Set
+`FABNOTE_QT` to the ARM64 Qt prefix. For a native build, use the same prefix for
+`FABNOTE_QT_HOST` (`QT_HOST_PATH`). When cross-compiling from an x64 host, use an
+x64-to-ARM64 prompt and set `FABNOTE_QT_HOST` to the matching x64 Qt prefix.
+The preset uses `arm64-windows` for vcpkg target libraries and `x64-windows`
+for vcpkg host dependencies. Put the target Qt `bin` directory on `PATH` to
+run the tests and launch the probe on Windows on Arm.
 
 ```bat
 cmake --preset windows-arm64
@@ -50,7 +54,8 @@ build\windows-arm64\FabNote.exe
 
 Check the executable and deployed DLLs with `dumpbin /headers` for ARM64
 and `dumpbin /dependents` for the dynamic CRT. Check verbose build output
-for `/MD` or `/MDd` with `-DCMAKE_BUILD_TYPE=Debug`.
+for `/MD` in Release and `/MDd` in Debug. Use a separate build directory for
+`-DCMAKE_BUILD_TYPE=Debug`.
 
 ### Checks
 
@@ -87,4 +92,22 @@ including Vulkan to OpenGL fallback.
   enabled. The viewport boundary, equation glyphs and rounded status panel
   showed no visible rendering fringes on either backend in either state.
 
-Windows ARM64 checks remain outstanding.
+Windows 11 ARM64 (build 26300.10253) on a Microsoft Surface Pro, 11th Edition,
+with a Snapdragon X Elite and Qualcomm Adreno X1-85 GPU at 200% display scale.
+The clean build used MSVC 19.44.35230, CMake 4.3.1, Ninja, Qt 6.12.1 ARM64
+as both target and `QT_HOST_PATH`, and the dependency pins above. vcpkg restored
+the pinned dependencies from the local binary cache.
+
+- **Native build and runtime passed.** Release and Debug each passed all five
+  CTest checks with GPU tests enabled. `dumpbin` confirmed ARM64 binaries and
+  dynamic MSVC CRT imports. The compiler used `/MD` in Release and `/MDd` in
+  Debug.
+- **Windows graphics passed.** Direct3D 11 and 12 each presented and resized a
+  native window on the Adreno GPU, from 1520 × 920 to 1820 × 1100 physical
+  pixels. Both windows had `WA_TranslucentBackground` disabled and omitted the
+  Win32 `WS_EX_LAYERED` style. An injected D3D11 render failure recreated the
+  window on D3D12 and successfully submitted a resized frame.
+- **Deployed samples passed.** A Release copy with app-local Qt and vcpkg DLLs
+  passed the GFM table and MicroTeX equation checks from a temporary working
+  directory with the Qt SDK off `PATH`. Both graphics backends and the fallback
+  also passed from that directory.
