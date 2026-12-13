@@ -85,7 +85,7 @@ worker-thread `QSaveFile` and reopen.
   warning on explicit Save or Close.
 - Round-trip `ink.json` v1 with compact sample arrays, explicit `#RRGGBBAA`
   colours, floating-point `t` and optional `visibleSpans`. Verify worker-thread
-  `QSaveFile` commits (`directWriteFallback(false)`, with bounded Windows
+  `QSaveFile` commits (`setDirectWriteFallback(false)`, with bounded Windows
   sharing-violation retry) keep the live pen stroke advancing while I/O is
   stalled, comparing latency against the M1a baseline.
 

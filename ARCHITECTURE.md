@@ -22,7 +22,7 @@ and QRhi headers to the renderer. [Qt QRhiWidget](https://doc.qt.io/qt-6/qrhiwid
 
 Probe backend availability before showing the top-level window (e.g. via
 `QRhi::probe()`) to select one backend for the entire window. If
-`QRhiWidget::initialize()` still fails after `show()` (`rhi() == nullptr`),
+the widget emits `QRhiWidget::renderFailed()` after `show()`,
 schedule top-level window recreation with the fallback backend asynchronously
 via `Qt::QueuedConnection` (never synchronously inside `initialize()` or
 `render()`) while retaining the note session. Report the selected backend and
@@ -37,7 +37,7 @@ For Wayland translucency and Hyprland blur:
   `Qt::transparent` using `QPainter::CompositionMode_Source`, and style
   translucent panels with explicit `rgba(...)` backgrounds.
 - Output **premultiplied alpha** (`rgb * a, a`) in all `QRhiWidget` clear values
-  and fragment shaders, and verify `QRhiSwapChain::SurfaceHasPreMultipliedAlpha`
+  and fragment shaders, and verify `QRhiSwapChain::SurfaceHasPreMulAlpha`
   with blur enabled and disabled. Hyprland owns the blur effect.
 
 Keep only pure C/C++ libraries (such as `cmark-gfm` and `tinyxml2`) in a single
