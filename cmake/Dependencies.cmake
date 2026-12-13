@@ -1,0 +1,11 @@
+if(NOT QT_HOST_PATH OR NOT CMAKE_PREFIX_PATH)
+    message(FATAL_ERROR "Set the Qt SDK environment variables described in README.md")
+endif()
+
+find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Widgets GuiPrivate PrintSupport)
+find_package(cmark-gfm CONFIG REQUIRED)
+find_package(cmark-gfm-extensions CONFIG REQUIRED)
+set(cmark_suffix "")
+if(TARGET libcmark-gfm_static)
+    set(cmark_suffix "_static")
+endif()

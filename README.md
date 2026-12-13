@@ -13,9 +13,9 @@ to its checkout. The [manifest](vcpkg.json) pins cmark-gfm 0.29.0.13 and
 tinyxml2 11.0.0 through that baseline. Keep SDK paths in the environment.
 Use the vcpkg toolchain alone.
 
-[CMake](CMakeLists.txt) fetches MicroTeX at
+[The MicroTeX build module](cmake/MicroTeX.cmake) fetches MicroTeX at
 `0e3707f6dafebb121d98b53c64364d16fefe481d` with SHA-256 verification and
-`QT=ON`. The [local patch](cmake/microtex.patch) uses the manifest's tinyxml2
+`QT=ON`. The [local patch](cmake/patches/microtex.patch) uses the manifest's tinyxml2
 target, fixes a mismatched deallocation and draws glyph outlines to avoid
 missing FreeType glyphs. Keep the staged `res/` next to the executable.
 Start with a fresh build directory after changing the patch.
@@ -54,8 +54,10 @@ for `/MD` or `/MDd` with `-DCMAKE_BUILD_TYPE=Debug`.
 
 ### Checks
 
-Default CTest runs the GFM table and equation samples offscreen from the
-source directory. Add `-DFABNOTE_GPU_TESTS=ON` to configure on a desktop
+Default CTest checks [module boundaries](ARCHITECTURE.md#internal-targets)
+and runs the GFM table and equation samples offscreen from the source directory.
+Use `-L architecture`, `-L integration` or `-L graphics` to select a group.
+Add `-DFABNOTE_GPU_TESTS=ON` to configure on a desktop
 with both backends. The extra tests submit resized frames on both APIs and
 force a failure after the first frame to exercise queued window replacement.
 
@@ -70,7 +72,7 @@ if Qt routes diagnostics to the journal.
 
 Linux x86-64, GCC 16.2.1, CMake 4.5.1, Qt 6.12.1 (system prefix for
 both target and host), Hyprland Wayland, NVIDIA GeForce RTX 3060 Laptop GPU,
-driver 620.85.02. All four tests passed, including Vulkan to OpenGL fallback.
+driver 620.85.02. The M0 probes passed, including Vulkan to OpenGL fallback.
 
 **Open M0 check** — With blur enabled, both backends reported 8 alpha bits.
 The widget clears with premultiplied RGBA. At `QRhi::beginFrame`, GDB showed

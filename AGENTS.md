@@ -21,9 +21,29 @@ Windows ARM64. Read [SPEC.md](SPEC.md) for behaviour and file formats,
   separate. Route edits through the note session so undo, dirty revisions
   and saves agree. Keep filesystem access out of widgets and rendering.
 
+## Module boundaries
+
+- Organise `src/` by responsibility. Put headers beside implementations and
+  create modules only when a milestone needs them. See the
+  [target layout](ARCHITECTURE.md#internal-targets).
+- Use internal static libraries for independent compile and test boundaries.
+  Declare sources, include directories and dependencies per target in
+  [src/CMakeLists.txt](src/CMakeLists.txt). Keep dependencies private unless
+  exposed by the interface. Update the allowed dependencies with each new
+  target. Avoid cycles, global include paths and parent-relative includes.
+- Keep geometry, camera math, input state, ink, session logic and in-memory
+  codecs Qt-free. Translate Qt input at the platform boundary. Keep the
+  session alive across window recreation and pass snapshots to the renderer.
+- Restrict QRhi and QRhiWidget includes to `fabnote_renderer` implementation
+  files. Expose public Qt types to the shell. Put shader sources under
+  `src/renderer/shaders/` and generated shader packages in the build tree.
+- Register tests in [tests/CMakeLists.txt](tests/CMakeLists.txt). Link unit
+  tests to the modules under test. Keep integration, graphics and benchmark
+  checks separate and use disposable copies of fixtures.
+
 ## Build and dependencies
 
-- Use CMake and the checked-in `CMakePresets.json` presets once available,
+- Use CMake and the checked-in `CMakePresets.json` presets,
   pinning `VCPKG_TARGET_TRIPLET`, `VCPKG_HOST_TRIPLET` and `QT_HOST_PATH` and
   avoiding `qt.toolchain.cmake` collisions. Keep local SDK paths and generated
   build output out of version control. Verify the actual preset names before

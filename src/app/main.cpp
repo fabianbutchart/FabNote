@@ -1,9 +1,11 @@
-#include "renderer.hpp"
+#include "backend.hpp"
+#include "probe.hpp"
 #include "samples.hpp"
 
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QSurfaceFormat>
+#include <exception>
 
 int main(int argc, char **argv) {
     QApplication app(argc, argv);

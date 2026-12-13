@@ -1,0 +1,15 @@
+# Public Qt Widgets paths also contain QRhiWidget. Link visibility alone
+# cannot prevent an accidental include in the shell or a renderer header.
+file(GLOB_RECURSE files RELATIVE "${source_dir}" "${source_dir}/*.cpp" "${source_dir}/*.hpp")
+foreach(file IN LISTS files)
+    file(STRINGS "${source_dir}/${file}" includes REGEX "^[ \t]*#[ \t]*include[ \t]*[<\"]")
+    foreach(line IN LISTS includes)
+        string(TOLOWER "${line}" line)
+        if(line MATCHES "[.][.]/" OR line MATCHES "qtwidgets/.*/private/")
+            message(FATAL_ERROR "${file} bypasses a module boundary with ${line}")
+        endif()
+        if(NOT file MATCHES "^renderer/.*[.]cpp$" AND line MATCHES "[<\"/](rhi/|qrhi|qtgui/.*/private/)")
+            message(FATAL_ERROR "${file} exposes renderer internals with ${line}")
+        endif()
+    endforeach()
+endforeach()

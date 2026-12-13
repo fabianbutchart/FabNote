@@ -57,6 +57,36 @@ executable and keep build-host tools distinct from target binaries.
 [MicroTeX build options](https://github.com/NanoMichael/MicroTeX) ·
 [Qt for Windows](https://doc.qt.io/qt-6/windows.html)
 
+## Internal targets
+
+[src/CMakeLists.txt](src/CMakeLists.txt) defines a single desktop executable
+and internal static libraries. The executable owns startup, Qt event adapters,
+window lifetime and UI. The renderer exposes a QWidget interface and keeps
+QRhi private. During M0, `fabnote_samples` isolates the GFM and equation
+probes until the document and math adapters take over.
+
+Introduce the following boundaries as their first implementation lands.
+Directory names are relative to `src/`. Library targets use the `fabnote_`
+prefix. A header-only geometry module can use an interface target.
+
+| Milestone | Directories | Dependency direction |
+| --- | --- | --- |
+| M0 | `app/`, `ui/` | `FabNote` coordinates the renderer and temporary samples |
+| M0 | `renderer/`, `samples/` | Only the renderer links GuiPrivate. Only samples link MicroTeX and cmark-gfm during M0 |
+| M1a | `geometry/`, `canvas/`, `input/`, `ink/` | Camera math, input state and ink depend on shared geometry. The renderer consumes canvas and ink data |
+| M1a | `platform/`, `session/` | Platform adapters in the executable translate Qt events. The session owns commands and undo over ink, then documents in M1b |
+| M1b | `document/`, `codecs/`, `storage/` | Codecs translate bytes and model values. Storage uses codecs and Qt Core for filesystem operations. Keep cmark private to the document adapter |
+| M2 | `math/` | The GUI-thread equation adapter uses MicroTeX and Qt Gui. The renderer consumes its output |
+| M3 | `indexing/` | Reuse document parsing and storage snapshots to rebuild the graph |
+| M4 | `ink/` | Extend stroke geometry and its unit tests within the existing target |
+
+Keep unit tests under `tests/unit/` independent of the application. Use
+`tests/integration/`, `tests/graphics/`, `tests/benchmarks/` and
+`tests/fixtures/` as needed. Keep icons and styles in `resources/` and
+compile renderer shaders from `src/renderer/shaders/` with Qt Shader Tools
+on the build host. Fetch external subprojects into the build tree and reserve
+`third_party/` for vendored sources.
+
 ## Ownership and data flow
 
 | Boundary | Owns | Exchanges |
