@@ -23,33 +23,52 @@ Windows ARM64. Read [SPEC.md](SPEC.md) for behaviour and file formats,
 
 ## Build and dependencies
 
-- Use CMake and the checked-in `CMakePresets.json` presets once available.
-  Keep local SDK paths and generated build output out of version control.
-  Verify the actual preset names before running configure, build and CTest.
-- Use one pinned vcpkg manifest for `cmark-gfm` and MicroTeX, with pinned overlay
-  ports as needed. Build MicroTeX with `-DQT=ON` against the same separately
-  installed Qt 6 SDK as FabNote. Check its runtime fonts and resources.
-- Preserve native Wayland and MSVC ARM64 builds. Keep QRhi and private Qt
-  dependencies local to the renderer. Test SDK upgrades against both targets.
+- Use CMake and the checked-in `CMakePresets.json` presets once available,
+  pinning `VCPKG_TARGET_TRIPLET`, `VCPKG_HOST_TRIPLET` and `QT_HOST_PATH` and
+  avoiding `qt.toolchain.cmake` collisions. Keep local SDK paths and generated
+  build output out of version control. Verify the actual preset names before
+  running configure, build and CTest.
+- Keep only pure C/C++ libraries (such as `cmark-gfm` and `tinyxml2`) in the
+  pinned `vcpkg.json` manifest. Build `MicroTeX` outside vcpkg as a pinned CMake
+  subproject (`FetchContent` with pinned commit/hash or `third_party/`) with
+  `-DQT=ON` so it inherits FabNote's separately installed Qt 6 SDK, MSVC dynamic
+  CRT (`/MD`/`/MDd`) and ARM64 flags. Check its runtime fonts and resources.
+- Preserve native Wayland and MSVC ARM64 builds. Keep `Qt6::GuiPrivate` and QRhi
+  headers local to the renderer (never pull in `Qt6::WidgetsPrivate`). Never use
+  `QWindow::setWindowOpacity()`, gate `Qt::WA_TranslucentBackground` to
+  Linux/Wayland only, and output premultiplied alpha in `QRhiWidget`. Test SDK
+  upgrades against both targets.
 
 ## Invariants to protect
 
-- Use one top-left world origin. Grow right and down with a margin. Keep
-  fractional world coordinates independent of zoom and device pixel ratio.
-  Text reflow, box moves and equation layout must never move existing ink.
-- Keep the live pen path independent of parsing, indexing and file I/O. Preserve
-  raw samples and old brush profiles. Keep temporary eraser overrides separate
-  from toolbar selection. Require fresh touch after palm suppression.
+- Use one top-left world origin, clamp zoom to `[0.25, 8.0]`, and keep
+  `E_content` separate from viewport span so zoom-out never ratchets empty
+  space. Keep fractional world coordinates independent of zoom and device pixel
+  ratio. Text reflow, box moves and equation layout must never move existing
+  ink, and focusing a box must never reorder `content.md`.
+- Keep the live pen path independent of parsing, indexing, MicroTeX layout and
+  file I/O. Preserve full raw samples (in `std::shared_ptr<const Stroke>`),
+  `visibleSpans`, explicit `#RRGGBBAA` colour parsing (never raw `QColor(hex)`),
+  and old brush profiles. Keep temporary eraser overrides separate from toolbar
+  selection. Require fresh touch after palm suppression and clear Wayland
+  proximity on deactivation.
 - Keep Markdown source authoritative behind `DocumentModel`. Isolate
-  `cmark-gfm` there and use MicroTeX only for equations. Share link and math
-  parsing between preview and indexing. Preserve literal code and escapes.
+  `cmark-gfm` there, enforce Pandoc/GFM inline `$` rules, and run MicroTeX Qt
+  rendering on the GUI thread under a strict per-frame budget paused during live
+  pen strokes. Share link and math parsing between preview and indexing.
+  Preserve literal code and escapes.
 - Treat each `.fabnote/` folder as portable user data. Preserve `content.md`,
-  `ink.json`, `assets/` and unfamiliar files. Write each changed file to a
-  temporary sibling and atomically rename it. Disable direct-write fallback.
-  Publish assets before their references and retain dirty state after failure.
-- Protect external edits and incomplete sync arrivals. Reconcile watchers after
-  file replacement. Keep the tree and link graph rebuildable from disk. Include
-  compatibility and recovery checks with any file-format change.
+  `ink.json`, `assets/` and unfamiliar files. Normalise `content.md` writes to
+  LF while reading LF/CRLF. Write each changed file to a temporary sibling and
+  atomically rename it with `QSaveFile` direct-write fallback disabled (using
+  bounded worker-thread retries for Windows sharing violations). Publish
+  lowercase collision-resistant assets before their references and retain dirty
+  state after failure.
+- Protect external edits and incomplete sync arrivals (`awaiting sync` read-only
+  state for missing layers). Use SHA-256 content fingerprints and watch
+  directories rather than individual files. Keep the tree and case-folded link
+  graph rebuildable from disk. Include compatibility and recovery checks with
+  any file-format change.
 
 ## Verification
 
