@@ -36,9 +36,15 @@ For Wayland translucency and Hyprland blur:
   creation on Wayland, clear translucent widget backingstore regions with
   `Qt::transparent` using `QPainter::CompositionMode_Source`, and style
   translucent panels with explicit `rgba(...)` backgrounds.
-- Output **premultiplied alpha** (`rgb * a, a`) in all `QRhiWidget` clear values
-  and fragment shaders, and verify `QRhiSwapChain::SurfaceHasPreMulAlpha`
-  with blur enabled and disabled. Hyprland owns the blur effect.
+- Output **premultiplied alpha** (`rgb * a, a`) in all `QRhiWidget` clear
+  values and fragment shaders. Verify the native Vulkan swapchain uses
+  `VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR` and check the composited output
+  of Vulkan and OpenGL over a controlled backdrop with Hyprland blur enabled
+  and disabled. Qt Widgets requests `SurfaceHasNonPreMulAlpha` internally.
+  Qt's Vulkan backend can select native premultiplied alpha based on surface
+  capabilities. Hyprland owns the blur effect.
+  [Qt backing store](https://codebrowser.dev/qt6/qtbase/src/gui/painting/qbackingstorerhisupport.cpp.html#153) ·
+  [Qt Vulkan alpha selection](https://codebrowser.dev/qt6/qtbase/src/gui/rhi/qrhivulkan.cpp.html#2262)
 
 Keep only pure C/C++ libraries (such as `cmark-gfm` and `tinyxml2`) in a single
 pinned `vcpkg.json` manifest with a pinned registry baseline. Pin

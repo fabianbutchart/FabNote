@@ -24,8 +24,10 @@ Exercise the graphics and dependency choices before building the editor.
   (`/MD`/`/MDd`).
 - Open a dark Qt window and resize a GPU viewport. Verify Linux uses Wayland
   with `Qt::WA_TranslucentBackground`, `alphaBufferSize(8)` and premultiplied
-  `QRhiWidget` alpha (no fringe artifacts), inspect Hyprland blur on and off,
-  and check opaque mode. Verify Windows uses opaque native Direct3D windows
+  `QRhiWidget` alpha. Verify native Vulkan swapchain alpha and compare the
+  composited Vulkan and OpenGL output over a controlled backdrop. Inspect the
+  viewport and overlay edges for fringes with Hyprland blur on and off, and
+  check opaque mode. Verify Windows uses opaque native Direct3D windows
   without `WA_TranslucentBackground`. Exercise Vulkan and OpenGL on Linux and
   Direct3D 11 and 12 on capable Windows hardware. Force a preferred-backend
   failure and demonstrate queued fallback window recreation.

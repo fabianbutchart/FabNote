@@ -71,12 +71,20 @@ if Qt routes diagnostics to the journal.
 ### Verification record
 
 Linux x86-64, GCC 16.2.1, CMake 4.5.1, Qt 6.12.1 (system prefix for
-both target and host), Hyprland Wayland, NVIDIA GeForce RTX 3060 Laptop GPU,
-driver 620.85.02. The M0 probes passed, including Vulkan to OpenGL fallback.
+both target and host), Hyprland 0.57.2 on Wayland at 160% display scale,
+NVIDIA GeForce RTX 3060 Laptop GPU with driver 620.85.02. The M0 probes passed,
+including Vulkan to OpenGL fallback.
 
-**Open M0 check** — With blur enabled, both backends reported 8 alpha bits.
-The widget clears with premultiplied RGBA. At `QRhi::beginFrame`, GDB showed
-Qt's own window swapchain using `SurfaceHasNonPreMulAlpha` (2) on both APIs.
-The requested `SurfaceHasPreMulAlpha` (1) remains unresolved. The tests
-do not certify compositor output. Visual fringe checks with blur on and off
-and all Windows ARM64 checks remain outstanding.
+- **Linux presentation alpha passed.** Both backends reported 8 alpha bits.
+  GDB observed Qt Widgets set `SurfaceHasNonPreMulAlpha` (2) on both APIs.
+  Vulkan passed `VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR` (0x2) to
+  `vkCreateSwapchainKHR` on creation and resize with blur enabled and disabled.
+  With blur off and compositor opacity multipliers at 100%, both backends
+  produced the expected premultiplied blend to within one 8-bit RGB level per
+  channel at sampled points over solid dark and light backgrounds.
+- **Hyprland blur passed.** A high-contrast striped backdrop remained sharp
+  through the viewport with blur disabled and visibly softened with blur
+  enabled. The viewport boundary, equation glyphs and rounded status panel
+  showed no visible rendering fringes on either backend in either state.
+
+Windows ARM64 checks remain outstanding.
