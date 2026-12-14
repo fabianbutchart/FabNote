@@ -7,7 +7,6 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "CMAKE_PREFIX_PATH": "$env{FABNOTE_QT}",
         "QT": "ON"
@@ -17,6 +16,7 @@
       "name": "linux-wayland",
       "inherits": "base",
       "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
         "QT_HOST_PATH": "$env{FABNOTE_QT}"
       }
     },
@@ -24,17 +24,36 @@
       "name": "windows-arm64",
       "inherits": "base",
       "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
         "QT_HOST_PATH": "$env{FABNOTE_QT_HOST}",
         "CMAKE_CXX_COMPILER": "cl"
+      }
+    },
+    {
+      "name": "linux-wayland-debug",
+      "inherits": "linux-wayland",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "windows-arm64-debug",
+      "inherits": "windows-arm64",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     }
   ],
   "buildPresets": [
     { "name": "linux-wayland", "configurePreset": "linux-wayland" },
-    { "name": "windows-arm64", "configurePreset": "windows-arm64" }
+    { "name": "windows-arm64", "configurePreset": "windows-arm64" },
+    { "name": "linux-wayland-debug", "configurePreset": "linux-wayland-debug" },
+    { "name": "windows-arm64-debug", "configurePreset": "windows-arm64-debug" }
   ],
   "testPresets": [
     { "name": "linux-wayland", "configurePreset": "linux-wayland" },
-    { "name": "windows-arm64", "configurePreset": "windows-arm64" }
+    { "name": "windows-arm64", "configurePreset": "windows-arm64" },
+    { "name": "linux-wayland-debug", "configurePreset": "linux-wayland-debug" },
+    { "name": "windows-arm64-debug", "configurePreset": "windows-arm64-debug" }
   ]
 }
