@@ -6,6 +6,13 @@ add_library(fabnote_renderer STATIC
 )
 set_target_properties(fabnote_renderer PROPERTIES AUTOMOC ON)
 target_include_directories(fabnote_renderer PUBLIC renderer)
+qt_add_shaders(fabnote_renderer "fabnote_probe_shaders"
+    PREFIX "/fabnote/shaders"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/renderer/shaders"
+    FILES renderer/shaders/probe.vert renderer/shaders/probe.frag
+)
+# Static Qt resources forward their initialization objects to the executable.
+get_target_property(shader_links fabnote_renderer INTERFACE_LINK_LIBRARIES)
 target_link_libraries(fabnote_renderer PUBLIC Qt6::Widgets PRIVATE Qt6::GuiPrivate)
 
 # M0 probes only. Keep third-party headers and definitions out of the app.
@@ -51,7 +58,7 @@ function(fabnote_check_links target public)
     endif()
 endfunction()
 
-fabnote_check_links(fabnote_renderer Qt6::Widgets Qt6::GuiPrivate)
+fabnote_check_links(fabnote_renderer "Qt6::Widgets;${shader_links}" Qt6::GuiPrivate)
 fabnote_check_links(fabnote_samples Qt6::Gui
     LaTeX libcmark-gfm-extensions${cmark_suffix} libcmark-gfm${cmark_suffix})
 fabnote_check_links(FabNote "" Qt6::Widgets fabnote_renderer fabnote_samples)

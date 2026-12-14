@@ -9,7 +9,14 @@ class Viewport final : public QWidget {
 public:
     Viewport(Backend backend, bool translucent, QWidget *parent);
 
+    [[nodiscard]] static bool checkShaders();
+    [[nodiscard]] bool checkTriangle() const;
+
 signals:
     void frameSubmitted(QSize pixelSize);
     void renderFailed();
+
+private:
+    class Surface;
+    Surface *surface;
 };

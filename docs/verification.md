@@ -46,3 +46,36 @@ the pinned dependencies from the local binary cache.
   passed the GFM table and MicroTeX equation checks from a temporary working
   directory with the Qt SDK off `PATH`. Both graphics backends and the fallback
   also passed from that directory.
+
+### M0 shader pipeline follow-up
+
+The earlier platform records cover the original viewport and samples.
+The shader probe adds a draw call and a framebuffer check.
+
+**Linux Wayland passed the automated checks.** On x86-64 with GCC 16.2.1,
+CMake 4.5.1, system Qt and host `qsb` 6.12.1, NVIDIA GeForce RTX 3060 Laptop
+GPU and driver 620.85.02, both `linux-wayland` and `linux-wayland-debug`
+passed all eight tests with `FABNOTE_GPU_TESTS=ON`.
+
+- The offscreen test loaded both embedded stages from outside the build
+  directory and found SPIR-V, GLSL and HLSL in each. Disposable executable
+  copies with a missing resource path or a vertex shader in place of the
+  fragment shader returned failure.
+- Invalid fragment GLSL stopped the build. Restoring the source regenerated
+  just the fragment package, rebuilt the resource and relinked FabNote.
+- Vulkan and OpenGL passed the triangle colour and alpha readback in opaque
+  and translucent modes before and after resize. Forced Vulkan failure
+  recreated the window on OpenGL and passed both readbacks.
+- Visual inspection of the new triangle edges with Hyprland blur on and off
+  remains pending. Readback samples the widget before desktop composition.
+
+**Windows ARM64 pending before M1a.** On the Arm device, follow the
+[Windows build instructions](../BUILDING.md#windows-arm64) for both
+`windows-arm64` and `windows-arm64-debug` with `-DFABNOTE_GPU_TESTS=ON`.
+
+- [ ] Record the host `qsb` version and confirm both shaders compile.
+- [ ] Run all six tests in each preset, including the embedded shader check,
+      D3D11 and D3D12 readbacks and forced D3D11 to D3D12 fallback.
+- [ ] Launch from outside the build directory without loose shader files.
+      Inspect the triangle on each backend after resize and verify that the
+      native window stays opaque. Record the GPU, driver and results.

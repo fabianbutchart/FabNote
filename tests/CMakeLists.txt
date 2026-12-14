@@ -1,5 +1,6 @@
 add_test(NAME dependencies COMMAND FabNote --check-samples)
-set_tests_properties(dependencies PROPERTIES
+add_test(NAME shaders COMMAND FabNote --check-shaders)
+set_tests_properties(dependencies shaders PROPERTIES
     LABELS integration
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
@@ -16,12 +17,16 @@ if(FABNOTE_GPU_TESTS)
     add_test(NAME primary COMMAND FabNote --smoke --backend ${primary})
     add_test(NAME secondary COMMAND FabNote --smoke --backend ${secondary} --opaque)
     add_test(NAME fallback COMMAND FabNote --smoke --force-failure)
-    set_tests_properties(primary secondary fallback PROPERTIES
+    set(graphics_tests primary secondary fallback)
+    if(NOT WIN32)
+        add_test(NAME opengl_translucent COMMAND FabNote --smoke --backend opengl)
+        add_test(NAME vulkan_opaque COMMAND FabNote --smoke --backend vulkan --opaque)
+        list(APPEND graphics_tests opengl_translucent vulkan_opaque)
+        set_tests_properties(${graphics_tests} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=wayland")
+    endif()
+    set_tests_properties(${graphics_tests} PROPERTIES
         LABELS graphics
         TIMEOUT 25 RUN_SERIAL TRUE WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
-    if(NOT WIN32)
-        set_tests_properties(primary secondary fallback PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=wayland")
-    endif()
 endif()
 
 add_test(NAME include_boundaries
