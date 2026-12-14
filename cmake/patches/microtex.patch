@@ -2,7 +2,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 7879205..c69e76f 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -47,14 +47,8 @@ endif ()
+@@ -47,14 +47,10 @@ endif ()
  # copy res dir
  
  file(COPY res DESTINATION .)
@@ -14,7 +14,9 @@ index 7879205..c69e76f 100644
 -    pkg_check_modules(tinyxml2 REQUIRED IMPORTED_TARGET tinyxml2)
 -    target_link_libraries(LaTeX PRIVATE tinyxml2)
 -endif ()
-+find_package(tinyxml2 CONFIG REQUIRED)
++if (NOT TARGET tinyxml2::tinyxml2)
++    find_package(tinyxml2 CONFIG REQUIRED)
++endif ()
 +target_link_libraries(LaTeX PRIVATE tinyxml2::tinyxml2)
  
  # source files

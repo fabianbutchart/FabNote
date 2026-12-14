@@ -44,15 +44,15 @@ Windows ARM64. Read [SPEC.md](SPEC.md) for behaviour and file formats,
 ## Build and dependencies
 
 - Use CMake and the checked-in `CMakePresets.json` presets,
-  pinning `VCPKG_TARGET_TRIPLET`, `VCPKG_HOST_TRIPLET` and `QT_HOST_PATH` and
-  avoiding `qt.toolchain.cmake` collisions. Keep local SDK paths and generated
-  build output out of version control. Verify the actual preset names before
-  running configure, build and CTest.
-- Keep only pure C/C++ libraries (such as `cmark-gfm` and `tinyxml2`) in the
-  pinned `vcpkg.json` manifest. Build `MicroTeX` outside vcpkg as a pinned CMake
-  subproject (`FetchContent` with pinned commit/hash or `third_party/`) with
-  `-DQT=ON` so it inherits FabNote's separately installed Qt 6 SDK, MSVC dynamic
-  CRT (`/MD`/`/MDd`) and ARM64 flags. Check its runtime fonts and resources.
+  setting `QT_HOST_PATH` for cross-builds and avoiding `qt.toolchain.cmake`
+  collisions. Keep local SDK paths and generated build output out of version
+  control. Verify the actual preset names before running configure, build and
+  CTest.
+- Fetch pinned C/C++ dependencies (`tinyxml2`, `cmark-gfm` and `MicroTeX`) as
+  CMake subprojects (`FetchContent` with pinned version/commit and SHA-256)
+  with `-DQT=ON` for `MicroTeX`, so they inherit FabNote's separately installed
+  Qt 6 SDK, MSVC dynamic CRT (`/MD`/`/MDd`) and ARM64 flags. Check MicroTeX's
+  runtime fonts and resources.
 - Preserve native Wayland and MSVC ARM64 builds. Keep `Qt6::GuiPrivate` and QRhi
   headers local to the renderer (never pull in `Qt6::WidgetsPrivate`). Never use
   `QWindow::setWindowOpacity()`, gate `Qt::WA_TranslucentBackground` to

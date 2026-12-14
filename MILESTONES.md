@@ -10,16 +10,16 @@ origin-boundary cuts) lands in M4.
 
 ## M0 — Prove the native build and rendering path
 
-Establish the C++20 CMake presets (with pinned `VCPKG_TARGET_TRIPLET`,
-`VCPKG_HOST_TRIPLET` and `QT_HOST_PATH`), pure-C/C++ pinned vcpkg manifest,
-pinned `MicroTeX` CMake subproject (`-DQT=ON`) and external Qt 6 SDK setup.
+Establish the C++20 CMake presets (with `QT_HOST_PATH` for cross-builds),
+pinned `FetchContent` dependencies (`tinyxml2`, `cmark-gfm` and `MicroTeX`
+with `-DQT=ON`) and external Qt 6 SDK setup.
 Exercise the graphics and dependency choices before building the editor.
 
 **Exit checks**
 
 - Configure and build from a clean checkout on Linux and Windows ARM64 without
   `qt.toolchain.cmake` collisions. Record the tested Qt version, compilers,
-  triplets, `QT_HOST_PATH` and dependency pins. Verify the Windows executable
+  `QT_HOST_PATH` and dependency pins. Verify the Windows executable
   and runtime libraries are native ARM64 linked to the dynamic MSVC CRT
   (`/MD`/`/MDd`).
 - Open a dark Qt window and resize a GPU viewport. Verify Linux uses Wayland

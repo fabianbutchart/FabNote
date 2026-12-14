@@ -17,8 +17,8 @@ and QRhi headers to the renderer. [Qt QRhiWidget](https://doc.qt.io/qt-6/qrhiwid
 
 | Proposed preset | Toolchain and runtime | Graphics policy |
 | --- | --- | --- |
-| `linux-wayland` | Native Linux compiler, `x64-linux` vcpkg triplet, Qt Wayland platform plugin | Try Vulkan first, support OpenGL fallback |
-| `windows-arm64` | MSVC ARM64 (`/MD`/`/MDd`), ARM64 Qt SDK, pinned `VCPKG_TARGET_TRIPLET=arm64-windows`, `VCPKG_HOST_TRIPLET` and `QT_HOST_PATH` | Start with Direct3D 11, validate Direct3D 12 as a selectable backend |
+| `linux-wayland` | Native Linux compiler, Qt Wayland platform plugin | Try Vulkan first, support OpenGL fallback |
+| `windows-arm64` | MSVC ARM64 (`/MD`/`/MDd`), ARM64 Qt SDK, `QT_HOST_PATH` | Start with Direct3D 11, validate Direct3D 12 as a selectable backend |
 
 Probe backend availability before showing the top-level window (e.g. via
 `QRhi::probe()`) to select one backend for the entire window. If
@@ -46,20 +46,15 @@ For Wayland translucency and Hyprland blur:
   [Qt backing store](https://codebrowser.dev/qt6/qtbase/src/gui/painting/qbackingstorerhisupport.cpp.html#153) ·
   [Qt Vulkan alpha selection](https://codebrowser.dev/qt6/qtbase/src/gui/rhi/qrhivulkan.cpp.html#2262)
 
-Keep only pure C/C++ libraries (such as `cmark-gfm` and `tinyxml2`) in a single
-pinned `vcpkg.json` manifest with a pinned registry baseline. Pin
-`VCPKG_TARGET_TRIPLET`, `VCPKG_HOST_TRIPLET` and `QT_HOST_PATH` in
-`CMakePresets.json`. Use vcpkg's toolchain file (`vcpkg.cmake`) as
-`CMAKE_TOOLCHAIN_FILE` and pass the separately installed Qt 6 SDK via
-`CMAKE_PREFIX_PATH` and `QT_HOST_PATH` to avoid `qt.toolchain.cmake` collisions
-(if a Qt toolchain file is ever required, chain it via
-`VCPKG_CHAINLOAD_TOOLCHAIN_FILE`). Build `MicroTeX` outside vcpkg as a pinned
-CMake subproject (`FetchContent` with pinned commit and checksum, or vendored
-under `third_party/`) using a verified Qt 6-compatible revision and `-DQT=ON` so
-it automatically inherits FabNote's Qt 6 SDK, MSVC dynamic CRT (`/MD`/`/MDd`)
-and ARM64 flags. Stage MicroTeX's runtime fonts and XML resources alongside the
-executable and keep build-host tools distinct from target binaries.
-[vcpkg manifests](https://learn.microsoft.com/en-us/vcpkg/concepts/manifest-mode) ·
+Fetch pinned C/C++ dependencies (`tinyxml2`, `cmark-gfm` and `MicroTeX`) as
+CMake subprojects (`FetchContent` with pinned version/commit and SHA-256, or
+vendored under `third_party/`) with `-DQT=ON` for `MicroTeX`, so they
+automatically inherit FabNote's Qt 6 SDK, MSVC dynamic CRT (`/MD`/`/MDd`) and
+ARM64 flags. Pass the separately installed Qt 6 SDK via `CMAKE_PREFIX_PATH` and
+`QT_HOST_PATH` (optional on Linux when using system Qt) to avoid
+`qt.toolchain.cmake` collisions. Stage MicroTeX's runtime fonts and XML
+resources alongside the executable and keep build-host tools distinct from
+target binaries.
 [MicroTeX build options](https://github.com/NanoMichael/MicroTeX) ·
 [Qt for Windows](https://doc.qt.io/qt-6/windows.html)
 

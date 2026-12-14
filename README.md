@@ -7,24 +7,23 @@ The executable is a resizable graphics and dependency probe. See the
 [M0 checks](MILESTONES.md#m0--prove-the-native-build-and-rendering-path).
 
 Use CMake 3.28+, Ninja, Git, a C++20 compiler and external Qt **6.12.1**
-(Widgets, Gui private headers, PrintSupport and platform plugins). Bootstrap
-vcpkg at `d07e37a8b507a250a09696253b41e1a82df0240e` and set `VCPKG_ROOT`
-to its checkout. The [manifest](vcpkg.json) pins cmark-gfm 0.29.0.13 and
-tinyxml2 11.0.0 through that baseline. Keep SDK paths in the environment.
-Use the vcpkg toolchain alone.
+(Widgets, Gui private headers, PrintSupport and platform plugins).
+[cmake/Dependencies.cmake](cmake/Dependencies.cmake) fetches pinned
+`tinyxml2` 11.0.0 and `cmark-gfm` 0.29.0.gfm.13 with SHA-256 verification.
+Keep local SDK paths in the environment.
 
 [The MicroTeX build module](cmake/MicroTeX.cmake) fetches MicroTeX at
 `0e3707f6dafebb121d98b53c64364d16fefe481d` with SHA-256 verification and
-`QT=ON`. The [local patch](cmake/patches/microtex.patch) uses the manifest's tinyxml2
-target, fixes a mismatched deallocation and draws glyph outlines to avoid
-missing FreeType glyphs. Keep the staged `res/` next to the executable.
-Start with a fresh build directory after changing the patch.
+`QT=ON`. The [local patch](cmake/patches/microtex.patch) links the fetched
+`tinyxml2::tinyxml2` target, fixes a mismatched deallocation and draws glyph
+outlines to avoid missing FreeType glyphs. Keep the staged `res/` next to the
+executable. Start with a fresh build directory after changing the patch.
 
 ### Linux Wayland
 
 Install Vulkan headers, OpenGL development files and the Qt Wayland plugin.
-Set `FABNOTE_QT` to the Qt prefix. The Linux preset uses it for both
-`CMAKE_PREFIX_PATH` and `QT_HOST_PATH`. Both triplets are `x64-linux`.
+System Qt in `/usr` is detected automatically; set `FABNOTE_QT` only if using a
+custom Qt prefix.
 
 ```sh
 cmake --preset linux-wayland
@@ -37,13 +36,11 @@ QT_QPA_PLATFORM=wayland ./build/linux-wayland/FabNote
 
 Use an MSVC developer prompt targeting ARM64 with the ARM64 toolset and Windows
 SDK. On Windows on Arm, use `VsDevCmd.bat -arch=arm64 -host_arch=arm64`. Set
-`VCPKG_ROOT` to the pinned checkout after opening the developer prompt. Set
 `FABNOTE_QT` to the ARM64 Qt prefix. For a native build, use the same prefix for
 `FABNOTE_QT_HOST` (`QT_HOST_PATH`). When cross-compiling from an x64 host, use an
 x64-to-ARM64 prompt and set `FABNOTE_QT_HOST` to the matching x64 Qt prefix.
-The preset uses `arm64-windows` for vcpkg target libraries and `x64-windows`
-for vcpkg host dependencies. Put the target Qt `bin` directory on `PATH` to
-run the tests and launch the probe on Windows on Arm.
+Put the target Qt `bin` directory on `PATH` to run the tests and launch the
+probe on Windows on Arm.
 
 ```bat
 cmake --preset windows-arm64

@@ -6,7 +6,6 @@
       "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
-      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_PREFIX_PATH": "$env{FABNOTE_QT}",
@@ -17,9 +16,7 @@
       "name": "linux-wayland",
       "inherits": "base",
       "cacheVariables": {
-        "QT_HOST_PATH": "$env{FABNOTE_QT}",
-        "VCPKG_TARGET_TRIPLET": "x64-linux",
-        "VCPKG_HOST_TRIPLET": "x64-linux"
+        "QT_HOST_PATH": "$env{FABNOTE_QT}"
       }
     },
     {
@@ -27,8 +24,6 @@
       "inherits": "base",
       "cacheVariables": {
         "QT_HOST_PATH": "$env{FABNOTE_QT_HOST}",
-        "VCPKG_TARGET_TRIPLET": "arm64-windows",
-        "VCPKG_HOST_TRIPLET": "x64-windows",
         "CMAKE_CXX_COMPILER": "cl"
       }
     }
