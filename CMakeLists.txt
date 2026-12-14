@@ -11,8 +11,11 @@ if(WIN32 AND NOT (MSVC AND MSVC_CXX_ARCHITECTURE_ID STREQUAL "ARM64"))
 endif()
 
 include(CTest)
-include(cmake/Dependencies.cmake)
-include(cmake/MicroTeX.cmake)
+option(FABNOTE_BUILD_APP "Build the FabNote desktop application" ON)
+if(FABNOTE_BUILD_APP)
+    include(cmake/Dependencies.cmake)
+    include(cmake/MicroTeX.cmake)
+endif()
 
 add_subdirectory(src)
 if(BUILD_TESTING)

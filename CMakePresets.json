@@ -7,14 +7,37 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "unit",
+      "hidden": true,
+      "inherits": "base",
+      "cacheVariables": {
+        "FABNOTE_BUILD_APP": "OFF",
+        "BUILD_TESTING": "ON",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    { "name": "linux-unit", "inherits": "unit" },
+    {
+      "name": "windows-arm64-unit",
+      "inherits": "unit",
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "cl" }
+    },
+    {
+      "name": "desktop",
+      "hidden": true,
+      "inherits": "base",
+      "cacheVariables": {
         "CMAKE_PREFIX_PATH": "$env{FABNOTE_QT}",
         "QT": "ON"
       }
     },
     {
       "name": "linux-wayland",
-      "inherits": "base",
+      "inherits": "desktop",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "QT_HOST_PATH": "$env{FABNOTE_QT}"
@@ -22,7 +45,7 @@
     },
     {
       "name": "windows-arm64",
-      "inherits": "base",
+      "inherits": "desktop",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "QT_HOST_PATH": "$env{FABNOTE_QT_HOST}",
@@ -45,12 +68,16 @@
     }
   ],
   "buildPresets": [
+    { "name": "linux-unit", "configurePreset": "linux-unit" },
+    { "name": "windows-arm64-unit", "configurePreset": "windows-arm64-unit" },
     { "name": "linux-wayland", "configurePreset": "linux-wayland" },
     { "name": "windows-arm64", "configurePreset": "windows-arm64" },
     { "name": "linux-wayland-debug", "configurePreset": "linux-wayland-debug" },
     { "name": "windows-arm64-debug", "configurePreset": "windows-arm64-debug" }
   ],
   "testPresets": [
+    { "name": "linux-unit", "configurePreset": "linux-unit" },
+    { "name": "windows-arm64-unit", "configurePreset": "windows-arm64-unit" },
     { "name": "linux-wayland", "configurePreset": "linux-wayland" },
     { "name": "windows-arm64", "configurePreset": "windows-arm64" },
     { "name": "linux-wayland-debug", "configurePreset": "linux-wayland-debug" },

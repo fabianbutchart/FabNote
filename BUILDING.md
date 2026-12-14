@@ -6,7 +6,7 @@ the executable is a resizable graphics and dependency probe.
 
 ## Prerequisites and dependencies
 
-Use CMake 3.28+, Ninja, Git, a C++20 compiler and external Qt **6.12.1**
+For the desktop app, use CMake 3.28+, Ninja, Git, a C++20 compiler and external Qt **6.12.1**
 (Widgets, Gui private headers, PrintSupport and platform plugins).
 [cmake/Dependencies.cmake](cmake/Dependencies.cmake) fetches pinned
 `tinyxml2` 11.0.0 and `cmark-gfm` 0.29.0.gfm.13 with SHA-256 verification.
@@ -18,6 +18,45 @@ Keep local SDK paths in the environment.
 `tinyxml2::tinyxml2` target, fixes a mismatched deallocation and draws glyph
 outlines to avoid missing FreeType glyphs. Keep the staged `res/` next to the
 executable. Start with a fresh build directory after changing the patch.
+
+## Qt-free unit tests
+
+Use CMake 3.28+, Ninja and a C++20 toolchain. The first configure with
+`BUILD_TESTING=ON` fetches [Catch2 v3.8.1](cmake/TestDependencies.cmake)
+with SHA-256 verification. The unit presets set `FABNOTE_BUILD_APP=OFF`
+and skip Qt, MicroTeX and the desktop probes.
+
+```sh
+cmake --preset linux-unit
+cmake --build --preset linux-unit
+ctest --preset linux-unit --output-on-failure
+```
+
+On Windows use `windows-arm64-unit` in an ARM64 MSVC developer prompt.
+Discovery happens at test time. Run CTest on a host that can run the target
+executables. Both unit presets default to Debug. Configure with
+`-DCMAKE_BUILD_TYPE=Release` to check Release instead.
+
+At M0 only the architecture check runs in this configuration. Add each
+Qt-free library above the target collection in [src/CMakeLists.txt](src/CMakeLists.txt)
+and declare its allowed links with `fabnote_check_links`. Register one suite
+per module above the application guard in [tests/CMakeLists.txt](tests/CMakeLists.txt).
+For example, once the canvas module exists, use
+
+```cmake
+fabnote_add_unit_tests(canvas
+    SOURCES unit/canvas/camera_tests.cpp unit/canvas/extent_tests.cpp
+    LIBRARIES fabnote_canvas
+)
+```
+
+Use `TEST_CASE` from `<catch2/catch_test_macros.hpp>` in each source.
+The [helper](cmake/FabNoteTests.cmake) supplies the test main and registers
+each case with a module prefix, a 30-second timeout and two CTest labels.
+Build `--target fabnote_canvas_tests` and run CTest with `-L canvas` for
+that suite, or build `--target unit_tests` and use `-L unit` for all suites.
+These targets and labels also work in desktop builds. Configure a desktop
+preset with `-DBUILD_TESTING=OFF` to omit Catch2 and all tests.
 
 ## Linux Wayland
 

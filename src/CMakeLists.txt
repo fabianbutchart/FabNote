@@ -1,3 +1,29 @@
+# CMake permits cycles between static libraries. Restrict direct dependencies
+# and prevent private implementation requirements from becoming public.
+function(fabnote_check_links target public)
+    get_property(direct TARGET ${target} PROPERTY LINK_LIBRARIES)
+    get_target_property(exported ${target} INTERFACE_LINK_LIBRARIES)
+    foreach(lib IN LISTS direct)
+        if(NOT lib IN_LIST public AND NOT lib IN_LIST ARGN)
+            message(FATAL_ERROR "${target} cannot depend on ${lib}")
+        endif()
+    endforeach()
+    if(exported)
+        foreach(lib IN LISTS exported)
+            if(NOT lib IN_LIST public AND NOT lib MATCHES "^[$]<LINK_ONLY:.*>$")
+                message(FATAL_ERROR "${target} cannot expose ${lib}")
+            endif()
+        endforeach()
+    endif()
+endfunction()
+
+# Declare Qt-free modules and check their dependencies above this guard.
+get_property(core_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+set(FABNOTE_CORE_TARGETS "${core_targets}" PARENT_SCOPE)
+if(NOT FABNOTE_BUILD_APP)
+    return()
+endif()
+
 add_library(fabnote_renderer STATIC
     renderer/backend.cpp
     renderer/backend.hpp
@@ -31,25 +57,6 @@ set_target_properties(FabNote PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BIN
 target_include_directories(FabNote PRIVATE ui)
 target_link_libraries(FabNote PRIVATE Qt6::Widgets fabnote_renderer fabnote_samples)
 fabnote_stage_microtex(FabNote)
-
-# CMake permits cycles between static libraries. Restrict direct dependencies
-# and prevent private implementation requirements from becoming public.
-function(fabnote_check_links target public)
-    get_target_property(direct ${target} LINK_LIBRARIES)
-    get_target_property(exported ${target} INTERFACE_LINK_LIBRARIES)
-    foreach(lib IN LISTS direct)
-        if(NOT lib IN_LIST public AND NOT lib IN_LIST ARGN)
-            message(FATAL_ERROR "${target} cannot depend on ${lib}")
-        endif()
-    endforeach()
-    if(exported)
-        foreach(lib IN LISTS exported)
-            if(NOT lib IN_LIST public AND NOT lib MATCHES "^[$]<LINK_ONLY:.*>$")
-                message(FATAL_ERROR "${target} cannot expose ${lib}")
-            endif()
-        endforeach()
-    endif()
-endfunction()
 
 fabnote_check_links(fabnote_renderer Qt6::Widgets Qt6::GuiPrivate)
 fabnote_check_links(fabnote_samples Qt6::Gui
