@@ -22,9 +22,7 @@ public:
 
     QSize lastFrame;
 
-private:
-    QColor clear;
-
+protected:
     void render(QRhiCommandBuffer *commands) override {
         if (lastFrame.isEmpty()) {
             qInfo() << "Rendering with" << rhi()->backendName() << rhi()->driverInfo().deviceName
@@ -34,6 +32,9 @@ private:
         commands->beginPass(renderTarget(), clear, {1.0f, 0});
         commands->endPass();
     }
+
+private:
+    QColor clear;
 };
 
 }

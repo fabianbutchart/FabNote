@@ -70,6 +70,18 @@ Windows always uses opaque windows. On Hyprland inspect the equation and
 panel edges with blur enabled and disabled. Use `QT_FORCE_STDERR_LOGGING=1`
 if Qt routes diagnostics to the journal.
 
+#### Linting
+
+[.clang-tidy](.clang-tidy) and [.editorconfig](.editorconfig) keep CLI
+`clang-tidy` and CLion inspections in sync. After configuring a build preset,
+run the standalone linter or CMake `lint` target:
+
+```sh
+python3 scripts/lint.py
+python3 scripts/lint.py --fix
+cmake --build --preset linux-wayland --target lint
+```
+
 ### Verification record
 
 Linux x86-64, GCC 16.2.1, CMake 4.5.1, Qt 6.12.1 (system prefix for

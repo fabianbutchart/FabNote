@@ -5,9 +5,11 @@
 class ProbeWindow final : public QWidget {
 public:
     ProbeWindow(Backend backend, bool translucent, const QImage &image);
-    Viewport *viewport() const { return view; }
+    [[nodiscard]] Viewport *viewport() const { return view; }
+
+protected:
+    void paintEvent(QPaintEvent *) override;
 
 private:
-    void paintEvent(QPaintEvent *) override;
     Viewport *view;
 };

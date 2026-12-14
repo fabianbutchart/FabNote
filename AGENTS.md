@@ -92,6 +92,12 @@ Windows ARM64. Read [SPEC.md](SPEC.md) for behaviour and file formats,
 
 ## Verification
 
+[.clang-tidy](.clang-tidy) is the shared project linter, paired with
+[.editorconfig](.editorconfig) to align CLion Nova inspections with CLI runs.
+After C++ edits, run `python3 scripts/lint.py` (or
+`cmake --build --preset <preset> --target lint`; use `--fix` or `--target
+lint-fix` for auto-fixes) and resolve all warnings before finishing.
+
 Run the checks relevant to the changed behaviour in [MILESTONES.md](MILESTONES.md).
 Use disposable notebook fixtures for failure and sync tests. Exercise normal
 entry points as well as round trips, interruption and retry where applicable.

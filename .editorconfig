@@ -1,0 +1,36 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{c,cc,cpp,cxx,h,hh,hpp,hxx}]
+indent_style = space
+indent_size = 4
+max_line_length = 100
+# Let .clang-tidy own const-correctness and include rules so CLion Nova and
+# standalone CLI agents report the same diagnostics.
+resharper_cpp_parameter_may_be_const_highlighting = do_not_show
+resharper_cpp_local_variable_may_be_const_highlighting = do_not_show
+resharper_cpp_unused_include_directive_highlighting = do_not_show
+
+[{*.cmake,CMakeLists.txt}]
+indent_style = space
+indent_size = 4
+
+[*.json]
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.patch]
+trim_trailing_whitespace = false
+insert_final_newline = unset

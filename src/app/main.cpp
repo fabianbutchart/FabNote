@@ -6,10 +6,11 @@
 #include <QCommandLineParser>
 #include <QSurfaceFormat>
 #include <exception>
+#include <utility>
 
 int main(int argc, char **argv) {
-    QApplication app(argc, argv);
-    app.setApplicationName("FabNote");
+    const QApplication app(argc, argv);
+    QApplication::setApplicationName("FabNote");
     auto names = backendNames();
     QCommandLineParser options;
     options.addHelpOption();
@@ -28,11 +29,11 @@ int main(int argc, char **argv) {
 
     bool translucent = false;
 #ifdef Q_OS_LINUX
-    if (!options.isSet("check-samples") && !app.platformName().startsWith("wayland")) {
+    if (!options.isSet("check-samples") && !QApplication::platformName().startsWith("wayland")) {
         qCritical() << "Launch with QT_QPA_PLATFORM=wayland";
         return 1;
     }
-    translucent = !options.isSet("opaque") && app.platformName().startsWith("wayland");
+    translucent = !options.isSet("opaque") && QApplication::platformName().startsWith("wayland");
     if (translucent) {
         auto format = QSurfaceFormat::defaultFormat();
         format.setAlphaBufferSize(8);
@@ -59,6 +60,6 @@ int main(int argc, char **argv) {
     if (options.isSet("check-samples")) {
         return 0;
     }
-    return runProbe(equation, names, translucent, options.isSet("force-failure"),
+    return runProbe(equation, std::move(names), translucent, options.isSet("force-failure"),
                     options.isSet("smoke"));
 }

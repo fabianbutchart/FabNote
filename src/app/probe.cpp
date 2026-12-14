@@ -6,11 +6,15 @@
 #include <QPointer>
 #include <QTimer>
 #include <memory>
+#include <utility>
+
+namespace {
 
 class Probe final : public QObject {
 public:
     Probe(const QImage &image, QStringList names, bool alpha, bool force, bool test)
-        : equation(image), remaining(names), translucent(alpha), inject(force), smoke(test) {}
+        : equation(image), remaining(std::move(names)), translucent(alpha), inject(force),
+          smoke(test) {}
 
     void next() {
         window.reset();
@@ -80,9 +84,11 @@ private:
     std::unique_ptr<ProbeWindow> window;
 };
 
+}
+
 int runProbe(const QImage &equation, QStringList backends, bool translucent,
              bool forceFailure, bool smoke) {
-    Probe probe(equation, backends, translucent, forceFailure, smoke);
+    Probe probe(equation, std::move(backends), translucent, forceFailure, smoke);
     QTimer::singleShot(0, &probe, &Probe::next);
     if (smoke) {
         QTimer::singleShot(15000, &probe, [] {
