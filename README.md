@@ -1,29 +1,45 @@
 # FabNote
-A cross-platform note-taking app combining OneNote's infinite canvas and stylus support with Obsidian's Markdown, LaTeX, and linked notes. Built for Linux (Wayland/Hyprland) and Windows on ARM.
 
-## Milestone 0
+A local-first desktop notebook combining an infinite canvas and native stylus
+ink with GitHub Flavored Markdown, LaTeX equations, and linked notes. Built in
+C++20 with Qt 6 for Linux (Wayland / Hyprland) and Windows on ARM.
 
-The executable is a resizable graphics and dependency probe. See the
-[M0 checks](MILESTONES.md#m0--prove-the-native-build-and-rendering-path).
+## Highlights
 
-Use CMake 3.28+, Ninja, Git, a C++20 compiler and external Qt **6.12.1**
-(Widgets, Gui private headers, PrintSupport and platform plugins).
-[cmake/Dependencies.cmake](cmake/Dependencies.cmake) fetches pinned
-`tinyxml2` 11.0.0 and `cmark-gfm` 0.29.0.gfm.13 with SHA-256 verification.
-Keep local SDK paths in the environment.
+- **Infinite canvas with anchored ink** — Top-left `(0, 0)` origin that expands
+  right and down as content grows. Sketch diagrams beside derivations and edit,
+  reflow, or move floating Markdown boxes without shifting existing strokes.
+- **Native stylus and touch input** — Pressure-sensitive ink, tilt capture,
+  palm suppression, touch pan/pinch navigation, and inverted/barrel-button
+  eraser overrides.
+- **Markdown, math, and linked notes** — GitHub Flavored Markdown (`cmark-gfm`),
+  inline and block LaTeX equations (`MicroTeX`), `[[wikilinks]]` with
+  backlinks, and embedded attachments.
+- **Open, sync-safe storage** — Every note lives in a portable `.fabnote/`
+  folder (`content.md`, `ink.json`, `assets/`) that stays readable in ordinary
+  editors and handles external changes and cloud sync folders safely.
+- **Native platform rendering** — Dark-first Qt 6 interface using translucent
+  Wayland surfaces for Hyprland blur on Linux (Vulkan with OpenGL fallback) and
+  opaque native Direct3D (D3D11 / D3D12) windows on Windows ARM64.
 
-[The MicroTeX build module](cmake/MicroTeX.cmake) fetches MicroTeX at
-`0e3707f6dafebb121d98b53c64364d16fefe481d` with SHA-256 verification and
-`QT=ON`. The [local patch](cmake/patches/microtex.patch) links the fetched
-`tinyxml2::tinyxml2` target, fixes a mismatched deallocation and draws glyph
-outlines to avoid missing FreeType glyphs. Keep the staged `res/` next to the
-executable. Start with a fresh build directory after changing the patch.
+## Status & roadmap
 
-### Linux Wayland
+FabNote is in early development and currently at **Milestone 0** — the
+executable is a graphics and dependency probe verified on Linux Wayland and
+Windows ARM64 (see [Verification records](docs/verification.md)).
 
-Install Vulkan headers, OpenGL development files and the Qt Wayland plugin.
-System Qt in `/usr` is detected automatically; set `FABNOTE_QT` only if using a
-custom Qt prefix.
+| Milestone | Scope | Status |
+| --- | --- | --- |
+| [M0](MILESTONES.md#m0--prove-the-native-build-and-rendering-path) | Native CMake presets, Qt 6 / MicroTeX / `cmark-gfm` integration, Vulkan/OpenGL & D3D11/D3D12 probes | Complete |
+| [M1a](MILESTONES.md#m1a--platform-input-and-canvas-gate) | Live `QRhiWidget` ink, touch pan/pinch, palm suppression, whole-stroke eraser | Planned |
+| [M1b](MILESTONES.md#m1b--single-note-text-and-persistence) | Floating Markdown boxes, `.fabnote/` persistence, worker-thread atomic saves | Planned |
+| [M2](MILESTONES.md#m2--edit-markdown-equations-and-attachments) | Live Markdown preview, budgeted MicroTeX equations, pasted attachments | Planned |
+| [M3](MILESTONES.md#m3--navigate-linked-notebooks-under-external-change) | Notebook tree, wikilinks, backlinks, directory watching, conflict recovery | Planned |
+| [M4](MILESTONES.md#m4--erase-part-of-a-stroke-and-geometric-origin-clipping) | Partial-stroke erasing and geometric `(0, 0)` origin clipping | Planned |
+
+## Quick start
+
+On Linux Wayland (with CMake 3.28+, Ninja, a C++20 compiler, and Qt 6.12.1):
 
 ```sh
 cmake --preset linux-wayland
@@ -32,91 +48,17 @@ ctest --preset linux-wayland --output-on-failure
 QT_QPA_PLATFORM=wayland ./build/linux-wayland/FabNote
 ```
 
-### Windows ARM64
+See [BUILDING.md](BUILDING.md) for prerequisites, dependency pins, Windows ARM64
+build steps, GPU tests, and linting.
 
-Use an MSVC developer prompt targeting ARM64 with the ARM64 toolset and Windows
-SDK. On Windows on Arm, use `VsDevCmd.bat -arch=arm64 -host_arch=arm64`. Set
-`FABNOTE_QT` to the ARM64 Qt prefix. For a native build, use the same prefix for
-`FABNOTE_QT_HOST` (`QT_HOST_PATH`). When cross-compiling from an x64 host, use an
-x64-to-ARM64 prompt and set `FABNOTE_QT_HOST` to the matching x64 Qt prefix.
-Put the target Qt `bin` directory on `PATH` to run the tests and launch the
-probe on Windows on Arm.
+## Documentation
 
-```bat
-cmake --preset windows-arm64
-cmake --build --preset windows-arm64
-ctest --preset windows-arm64 --output-on-failure
-build\windows-arm64\FabNote.exe
-```
+- [Product specification](SPEC.md) — UX, canvas rules, pen/touch contract, and on-disk format
+- [Architecture](ARCHITECTURE.md) — module boundaries, ownership, rendering, and persistence design
+- [Milestones](MILESTONES.md) — staged deliverables and exit checks
+- [Building & testing](BUILDING.md) — setup, platform presets, test flags, and linting
+- [Verification records](docs/verification.md) — tested hardware and backend results
 
-Check the executable and deployed DLLs with `dumpbin /headers` for ARM64
-and `dumpbin /dependents` for the dynamic CRT. Check verbose build output
-for `/MD` in Release and `/MDd` in Debug. Use a separate build directory for
-`-DCMAKE_BUILD_TYPE=Debug`.
+## License
 
-### Checks
-
-Default CTest checks [module boundaries](ARCHITECTURE.md#internal-targets)
-and runs the GFM table and equation samples offscreen from the source directory.
-Use `-L architecture`, `-L integration` or `-L graphics` to select a group.
-Add `-DFABNOTE_GPU_TESTS=ON` to configure on a desktop
-with both backends. The extra tests submit resized frames on both APIs and
-force a failure after the first frame to exercise queued window replacement.
-
-For manual checks, use `--backend vulkan` or `--backend opengl` on Linux
-and `--backend d3d11` or `--backend d3d12` on Windows. The first in each
-pair is the default. Try `--force-failure` and compare with `--opaque`.
-Windows always uses opaque windows. On Hyprland inspect the equation and
-panel edges with blur enabled and disabled. Use `QT_FORCE_STDERR_LOGGING=1`
-if Qt routes diagnostics to the journal.
-
-#### Linting
-
-[.clang-tidy](.clang-tidy) and [.editorconfig](.editorconfig) keep CLI
-`clang-tidy` and CLion inspections in sync. After configuring a build preset,
-run the standalone linter or CMake `lint` target:
-
-```sh
-python3 scripts/lint.py
-python3 scripts/lint.py --fix
-cmake --build --preset linux-wayland --target lint
-```
-
-### Verification record
-
-Linux x86-64, GCC 16.2.1, CMake 4.5.1, Qt 6.12.1 (system prefix for
-both target and host), Hyprland 0.57.2 on Wayland at 160% display scale,
-NVIDIA GeForce RTX 3060 Laptop GPU with driver 620.85.02. The M0 probes passed,
-including Vulkan to OpenGL fallback.
-
-- **Linux presentation alpha passed.** Both backends reported 8 alpha bits.
-  GDB observed Qt Widgets set `SurfaceHasNonPreMulAlpha` (2) on both APIs.
-  Vulkan passed `VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR` (0x2) to
-  `vkCreateSwapchainKHR` on creation and resize with blur enabled and disabled.
-  With blur off and compositor opacity multipliers at 100%, both backends
-  produced the expected premultiplied blend to within one 8-bit RGB level per
-  channel at sampled points over solid dark and light backgrounds.
-- **Hyprland blur passed.** A high-contrast striped backdrop remained sharp
-  through the viewport with blur disabled and visibly softened with blur
-  enabled. The viewport boundary, equation glyphs and rounded status panel
-  showed no visible rendering fringes on either backend in either state.
-
-Windows 11 ARM64 (build 26300.10253) on a Microsoft Surface Pro, 11th Edition,
-with a Snapdragon X Elite and Qualcomm Adreno X1-85 GPU at 200% display scale.
-The clean build used MSVC 19.44.35230, CMake 4.3.1, Ninja, Qt 6.12.1 ARM64
-as both target and `QT_HOST_PATH`, and the dependency pins above. vcpkg restored
-the pinned dependencies from the local binary cache.
-
-- **Native build and runtime passed.** Release and Debug each passed all five
-  CTest checks with GPU tests enabled. `dumpbin` confirmed ARM64 binaries and
-  dynamic MSVC CRT imports. The compiler used `/MD` in Release and `/MDd` in
-  Debug.
-- **Windows graphics passed.** Direct3D 11 and 12 each presented and resized a
-  native window on the Adreno GPU, from 1520 × 920 to 1820 × 1100 physical
-  pixels. Both windows had `WA_TranslucentBackground` disabled and omitted the
-  Win32 `WS_EX_LAYERED` style. An injected D3D11 render failure recreated the
-  window on D3D12 and successfully submitted a resized frame.
-- **Deployed samples passed.** A Release copy with app-local Qt and vcpkg DLLs
-  passed the GFM table and MicroTeX equation checks from a temporary working
-  directory with the Qt SDK off `PATH`. Both graphics backends and the fallback
-  also passed from that directory.
+FabNote is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).

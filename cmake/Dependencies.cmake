@@ -1,5 +1,5 @@
 if(WIN32 AND (NOT QT_HOST_PATH OR NOT CMAKE_PREFIX_PATH))
-    message(FATAL_ERROR "Set the Qt SDK environment variables described in README.md")
+    message(FATAL_ERROR "Set the Qt SDK environment variables described in BUILDING.md")
 endif()
 
 find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Widgets GuiPrivate PrintSupport)

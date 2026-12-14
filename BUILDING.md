@@ -1,0 +1,86 @@
+# Building FabNote
+
+Build, dependency, testing, and linting instructions for [FabNote](README.md).
+Currently, at [Milestone 0](MILESTONES.md#m0--prove-the-native-build-and-rendering-path),
+the executable is a resizable graphics and dependency probe.
+
+## Prerequisites and dependencies
+
+Use CMake 3.28+, Ninja, Git, a C++20 compiler and external Qt **6.12.1**
+(Widgets, Gui private headers, PrintSupport and platform plugins).
+[cmake/Dependencies.cmake](cmake/Dependencies.cmake) fetches pinned
+`tinyxml2` 11.0.0 and `cmark-gfm` 0.29.0.gfm.13 with SHA-256 verification.
+Keep local SDK paths in the environment.
+
+[The MicroTeX build module](cmake/MicroTeX.cmake) fetches MicroTeX at
+`0e3707f6dafebb121d98b53c64364d16fefe481d` with SHA-256 verification and
+`QT=ON`. The [local patch](cmake/patches/microtex.patch) links the fetched
+`tinyxml2::tinyxml2` target, fixes a mismatched deallocation and draws glyph
+outlines to avoid missing FreeType glyphs. Keep the staged `res/` next to the
+executable. Start with a fresh build directory after changing the patch.
+
+## Linux Wayland
+
+Install Vulkan headers, OpenGL development files and the Qt Wayland plugin.
+System Qt in `/usr` is detected automatically; set `FABNOTE_QT` only if using a
+custom Qt prefix.
+
+```sh
+cmake --preset linux-wayland
+cmake --build --preset linux-wayland
+ctest --preset linux-wayland --output-on-failure
+QT_QPA_PLATFORM=wayland ./build/linux-wayland/FabNote
+```
+
+## Windows ARM64
+
+Use an MSVC developer prompt targeting ARM64 with the ARM64 toolset and Windows
+SDK. On Windows on Arm, use `VsDevCmd.bat -arch=arm64 -host_arch=arm64`. Set
+`FABNOTE_QT` to the ARM64 Qt prefix. For a native build, use the same prefix for
+`FABNOTE_QT_HOST` (`QT_HOST_PATH`). When cross-compiling from an x64 host, use an
+x64-to-ARM64 prompt and set `FABNOTE_QT_HOST` to the matching x64 Qt prefix.
+Put the target Qt `bin` directory on `PATH` to run the tests and launch the
+probe on Windows on Arm.
+
+```bat
+cmake --preset windows-arm64
+cmake --build --preset windows-arm64
+ctest --preset windows-arm64 --output-on-failure
+build\windows-arm64\FabNote.exe
+```
+
+Check the executable and deployed DLLs with `dumpbin /headers` for ARM64
+and `dumpbin /dependents` for the dynamic CRT. Check verbose build output
+for `/MD` in Release and `/MDd` in Debug. Use a separate build directory for
+`-DCMAKE_BUILD_TYPE=Debug`.
+
+## Checks and testing
+
+Default CTest checks [module boundaries](ARCHITECTURE.md#internal-targets)
+and runs the GFM table and equation samples offscreen from the source directory.
+Use `-L architecture`, `-L integration` or `-L graphics` to select a group.
+Add `-DFABNOTE_GPU_TESTS=ON` to configure on a desktop
+with both backends. The extra tests submit resized frames on both APIs and
+force a failure after the first frame to exercise queued window replacement.
+
+For manual checks, use `--backend vulkan` or `--backend opengl` on Linux
+and `--backend d3d11` or `--backend d3d12` on Windows. The first in each
+pair is the default. Try `--force-failure` and compare with `--opaque`.
+Windows always uses opaque windows. On Hyprland inspect the equation and
+panel edges with blur enabled and disabled. Use `QT_FORCE_STDERR_LOGGING=1`
+if Qt routes diagnostics to the journal.
+
+## Linting
+
+[.clang-tidy](.clang-tidy) and [.editorconfig](.editorconfig) keep CLI
+`clang-tidy` and CLion inspections in sync. After configuring a build preset,
+run the standalone linter or CMake `lint` target:
+
+```sh
+python3 scripts/lint.py
+python3 scripts/lint.py --fix
+cmake --build --preset linux-wayland --target lint
+```
+
+See [Verification records](docs/verification.md) for tested platform and
+hardware results.
