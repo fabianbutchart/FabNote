@@ -53,14 +53,18 @@ public:
                     emit view->renderFailed();
                 }, Qt::SingleShotConnection);
             } else if (smoke) {
-                connect(view, &Viewport::frameSubmitted, view, [this, first = QSize()](QSize size) mutable {
-                    if (!smoke || size.isEmpty()) {
+                connect(view, &Viewport::frameSubmitted, view, [this, view, first = QSize()](QSize size) mutable {
+                    if (!smoke || size.isEmpty() || first == size) {
+                        return;
+                    }
+                    if (!view->checkTriangle()) {
+                        QApplication::exit(1);
                         return;
                     }
                     if (first.isEmpty()) {
                         first = size;
                         window->resize(910, 550);
-                    } else if (first != size) {
+                    } else {
                         qInfo() << "Resized frame" << first << "to" << size;
                         smoke = false;
                         QApplication::exit(0);

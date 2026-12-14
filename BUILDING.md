@@ -7,7 +7,11 @@ the executable is a resizable graphics and dependency probe.
 ## Prerequisites and dependencies
 
 For the desktop app, use CMake 3.28+, Ninja, Git, a C++20 compiler and external Qt **6.12.1**
-(Widgets, Gui private headers, PrintSupport and platform plugins).
+(Widgets, Gui private headers, PrintSupport, ShaderTools and platform plugins).
+Install the matching ShaderTools build tools, including `qsb`, for the host.
+CMake uses [qt_add_shaders](https://doc.qt.io/qt-6/qt-add-shaders.html) to
+compile [the renderer shaders](src/renderer/shaders/) into the build tree
+and embed both `.qsb` packages. No loose shaders are needed at runtime.
 [cmake/Dependencies.cmake](cmake/Dependencies.cmake) fetches pinned
 `tinyxml2` 11.0.0 and `cmark-gfm` 0.29.0.gfm.13 with SHA-256 verification.
 Keep local SDK paths in the environment.
@@ -78,6 +82,7 @@ SDK. On Windows on Arm, use `VsDevCmd.bat -arch=arm64 -host_arch=arm64`. Set
 `FABNOTE_QT` to the ARM64 Qt prefix. For a native build, use the same prefix for
 `FABNOTE_QT_HOST` (`QT_HOST_PATH`). When cross-compiling from an x64 host, use an
 x64-to-ARM64 prompt and set `FABNOTE_QT_HOST` to the matching x64 Qt prefix.
+Check that `%FABNOTE_QT_HOST%\bin\qsb.exe -v` reports 6.12.1.
 Put the target Qt `bin` directory on `PATH` to run the tests and launch the
 probe on Windows on Arm.
 
@@ -96,17 +101,22 @@ for `/MD` in Release and `/MDd` in Debug. Use a separate build directory for
 ## Checks and testing
 
 Default CTest checks [module boundaries](ARCHITECTURE.md#internal-targets)
-and runs the GFM table and equation samples offscreen from the source directory.
+and runs the GFM table, equation and shader checks offscreen from the source
+directory. The `shaders` test runs `FabNote --check-shaders` to validate both
+embedded stages and their SPIR-V, GLSL and HLSL variants.
 Use `-L architecture`, `-L integration` or `-L graphics` to select a group.
 Add `-DFABNOTE_GPU_TESTS=ON` to configure on a desktop
-with both backends. The extra tests submit resized frames on both APIs and
-force a failure after the first frame to exercise queued window replacement.
+with both backends. The graphics tests read back the triangle centre before and
+after resizing on each API. Linux runs both opaque and translucent modes.
+The fallback test forces a failure after the first frame and checks the
+replacement window on the second API.
 
 For manual checks, use `--backend vulkan` or `--backend opengl` on Linux
 and `--backend d3d11` or `--backend d3d12` on Windows. The first in each
 pair is the default. Try `--force-failure` and compare with `--opaque`.
-Windows always uses opaque windows. On Hyprland inspect the equation and
-panel edges with blur enabled and disabled. Use `QT_FORCE_STDERR_LOGGING=1`
+Windows always uses opaque windows. Look for a translucent RGB triangle
+in the upper left. On Hyprland inspect the triangle, equation and panel edges
+with blur enabled and disabled. Use `QT_FORCE_STDERR_LOGGING=1`
 if Qt routes diagnostics to the journal.
 
 ## Linting

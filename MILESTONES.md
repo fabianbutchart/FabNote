@@ -22,6 +22,10 @@ Exercise the graphics and dependency choices before building the editor.
   `QT_HOST_PATH` and dependency pins. Verify the Windows executable
   and runtime libraries are native ARM64 linked to the dynamic MSVC CRT
   (`/MD`/`/MDd`).
+- Compile vertex and fragment shaders with host `qsb` through `qt_add_shaders`.
+  Verify the embedded packages offscreen and read back the premultiplied
+  triangle before and after resize on each graphics backend, including the
+  replacement window after forced fallback.
 - Open a dark Qt window and resize a GPU viewport. Verify Linux uses Wayland
   with `Qt::WA_TranslucentBackground`, `alphaBufferSize(8)` and premultiplied
   `QRhiWidget` alpha. Verify native Vulkan swapchain alpha and compare the

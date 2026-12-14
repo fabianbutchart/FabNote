@@ -1,3 +1,4 @@
+#include "viewport.hpp"
 #include "backend.hpp"
 #include "probe.hpp"
 #include "samples.hpp"
@@ -19,7 +20,11 @@ int main(int argc, char **argv) {
     options.addOption({"force-failure", "Simulate render failure after the first frame"});
     options.addOption({"smoke", "Exit after submitting a resized frame"});
     options.addOption({"check-samples", "Test GFM and MicroTeX without a window"});
+    options.addOption({"check-shaders", "Validate embedded shader packages without a window"});
     options.process(app);
+    if (options.isSet("check-shaders")) {
+        return Viewport::checkShaders() ? 0 : 1;
+    }
     const auto preferred = options.value("backend");
     if (!names.removeOne(preferred)) {
         qCritical() << "Unsupported backend" << preferred;

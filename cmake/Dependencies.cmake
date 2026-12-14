@@ -2,7 +2,7 @@ if(WIN32 AND (NOT QT_HOST_PATH OR NOT CMAKE_PREFIX_PATH))
     message(FATAL_ERROR "Set the Qt SDK environment variables described in BUILDING.md")
 endif()
 
-find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Widgets GuiPrivate PrintSupport)
+find_package(Qt6 6.12.1 EXACT REQUIRED COMPONENTS Widgets GuiPrivate PrintSupport ShaderTools)
 
 include(FetchContent)
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
